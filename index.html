@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Lecteur</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<script>
+// Affiche la vidéo YouTube dont l'identifiant suit le # ; il n'est pas envoyé à l'hébergeur.
+const v = location.hash.slice(1);
+if (/^[\w-]{11}$/.test(v)) {
+  const f = document.createElement('iframe');
+  f.allow = 'autoplay; encrypted-media';
+  f.src = 'https://www.youtube.com/embed/' + v + '?autoplay=1&controls=0&enablejsapi=1&playsinline=1&rel=0&origin=' + encodeURIComponent(location.origin);
+  // Transmet à la page parente l'état du lecteur (lecture, fin, erreur).
+  addEventListener('message', e => { if (e.source === f.contentWindow) parent.postMessage(e.data, '*'); });
+  f.onload = () => setInterval(() => f.contentWindow.postMessage('{"event":"listening","id":1}', 'https://www.youtube.com'), 1000);
+  document.body.append(f);
+}
+</script>
+</body>
+</html>
