@@ -17,7 +17,8 @@ if (/^[\w-]{11}$/.test(v)) {
   f.src = 'https://www.youtube.com/embed/' + v + '?autoplay=1&controls=0&enablejsapi=1&playsinline=1&rel=0&origin=' + encodeURIComponent(location.origin);
   // Transmet à la page parente l'état du lecteur (lecture, fin, erreur).
   addEventListener('message', e => { if (e.source === f.contentWindow) parent.postMessage(e.data, '*'); });
-  f.onload = () => setInterval(() => f.contentWindow.postMessage('{"event":"listening","id":1}', 'https://www.youtube.com'), 1000);
+  // Sans attendre onload : s'il tarde, le son joue alors que l'appli garde la vidéo masquée.
+  setInterval(() => f.contentWindow.postMessage('{"event":"listening","id":1}', 'https://www.youtube.com'), 1000);
   document.body.append(f);
 }
 </script>
